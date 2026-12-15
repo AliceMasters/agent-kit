@@ -1,0 +1,23 @@
+name: kit-ci
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pytest
+      - name: Unit tests
+        run: pytest -q
+      - name: Shell check
+        run: bash -n scripts/install.sh
+      - name: Install script dry run into a scratch repo
+        run: |
+          mkdir /tmp/scratch && bash scripts/install.sh /tmp/scratch
+          test -f /tmp/scratch/AGENTS.md && test -f /tmp/scratch/CODEMAP.md
+          bash scripts/install.sh /tmp/scratch | grep -q "skip   AGENTS.md"

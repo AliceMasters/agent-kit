@@ -1,0 +1,19 @@
+# Reusable gate. In a product repo add:
+#   jobs:
+#     codemap:
+#       uses: AliceMasters/agent-kit/.github/workflows/codemap.yml@main
+#       with: { ignore: "export" }
+name: codemap
+on:
+  workflow_call:
+    inputs:
+      ignore: { type: string, default: "" }
+      max-lines: { type: number, default: 150 }
+jobs:
+  codemap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: AliceMasters/agent-kit, path: .agent-kit }
+      - run: python .agent-kit/scripts/check_codemap.py . --max-lines ${{ inputs.max-lines }} --ignore ".agent-kit,${{ inputs.ignore }}"
