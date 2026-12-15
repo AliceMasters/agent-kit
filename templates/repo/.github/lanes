@@ -1,0 +1,36 @@
+# Lane map. Read by tools/lanes_check.py in CI (.github/workflows/lanes.yml).
+# One line per rule: <pattern> <lane>. The LAST matching line wins (like CODEOWNERS).
+#   /path/      a folder from the repo root     /path/file*   a root-anchored glob
+#   *.ext       any file with that extension    *             everything
+# Agent lanes: claude, codex, antigravity (edit AGENT_LANES in tools/lanes_check.py to rename)
+# Special lanes: shared (hotspots: one open PR at a time, Cross-lane note)
+#                owner  (owner-only files: Cross-lane note naming the owner's yes)
+#                open   (coordination docs: anyone, no note)
+# Change this file by PR, with a Cross-lane line. See LANES.md.
+
+# Default lane: code
+*                       claude
+
+# Art, audio and animation
+/assets/                codex
+*.png                   codex
+*.wav                   codex
+*.ogg                   codex
+
+# Online and server
+/server/                antigravity
+/deploy/                antigravity
+
+# Shared hotspots
+/.github/               shared
+/AGENTS.md              shared
+/CLAUDE.md              shared
+/LANES.md               shared
+
+# Owner only
+/.github/workflows/release.yml  owner
+
+# Open: coordination docs
+/STATE.md               open
+/CODEMAP.md             open
+/docs/                  open

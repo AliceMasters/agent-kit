@@ -15,7 +15,10 @@ These hold for every agent: Duet threads, Claude Code, Codex. A product repo's
 - Don't re-read a file you already read this session unless it changed.
 
 ## 3. Change safely
-- One task, one branch (`<type>/<short-name>`, e.g. `fix/card-border-clip`), one PR into `main`.
+- One task, one branch, one PR into `main`. Branch from the newest `main`. In a repo with lanes,
+  name it `<lane>/<short-name>` and start the PR with `Lane: <lane>`; otherwise `<type>/<short-name>`.
+- Stay in your lane (`LANES.md`). Touch another lane's file only with a `Cross-lane:` line in the PR.
+- Update your branch from `main` before merge. A branch that is behind `main` never merges.
 - Never push to `main`. Never force-push a branch you didn't create.
 - Never skip, disable or loosen a test to get green. Fix the code or report Blocked.
 - Run the targeted tests for what you touched, then the gate the adapter names, before you call it done.

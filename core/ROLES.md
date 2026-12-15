@@ -11,6 +11,7 @@
 ## Handoffs
 - Coordinator → worker: a **brief** (templates/BRIEF.md), never a chat transcript.
 - Worker → coordinator: a **report** (templates/REPORT.md) plus the PR link.
+- Lead → another lane's agent: a **hand-off block** (templates/HANDOFF.md) that the owner pastes.
 - Cloud → local: a PR comment or issue titled `Playtest: <thing>` with exact steps and what to look for.
 - Local → cloud: screenshots or notes as an issue comment, never only in a local chat.
 

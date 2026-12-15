@@ -17,7 +17,8 @@ Issue ─▶ Ready ─▶ Brief ─▶ Branch ─▶ PR ─▶ CI green ─▶ R
 
 ## WIP limits
 - At most **3** open worker PRs per repo. Finish or close before starting more.
-- One worker per file area at a time. The brief's Scope is the lock.
+- One worker per file area at a time. The brief's Scope is the lock; when several agents run
+  at once, their lanes (`core/LANES.md`) are the standing lock.
 
 ## Board
 Use GitHub Issues with labels: `type:feature|fix|chore|qa`, `area:<name>`, `status:ready|in-progress|review|blocked`.

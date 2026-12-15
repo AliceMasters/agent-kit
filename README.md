@@ -23,8 +23,10 @@ Local executor (Codex / Claude Code on the PC) ── playtest, visuals, export 
 |-------|----------|---------|
 | `core/RULES.md` | this public repo | every agent, every session |
 | `core/ROLES.md`, `core/FLOW.md` | this public repo | coordinators, on planning |
+| `core/LANES.md` | this public repo | every agent, when several work on one repo at once |
 | `templates/BRIEF.md`, `templates/REPORT.md` | this public repo | whoever starts or ends a task |
-| `AGENTS.md`, `CODEMAP.md`, `STATE.md` | **each product repo** (private or public) | every agent working there |
+| `templates/HANDOFF.md` | this public repo | the owner, pasting work into another lane's agent |
+| `AGENTS.md`, `CODEMAP.md`, `STATE.md`, `LANES.md` | **each product repo** (private or public) | every agent working there |
 | `adapters/*.md` | this public repo | agents on that engine or stack |
 | `duet/channel-instructions.md` | pasted into a Duet channel's instructions | the Duet coordinator |
 
