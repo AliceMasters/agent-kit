@@ -10,6 +10,11 @@ Several agents change this repo at once. Each owns a lane; the map is `.github/l
 | **owner** | the owner says so | <release and production switches> |
 | **open** | anyone | `STATE.md`, `CODEMAP.md`, `docs/` |
 
+## Hand-offs
+The owner gives orders to the lead agent. Work in another lane goes through the owner as a
+pasted hand-off block (agent-kit `templates/HANDOFF.md`): what it's for, where the files are,
+what to do, and what to do after.
+
 ## Merge rules
 1. Fetch, then branch from the newest `main` as `<lane>/<topic>`. One change per PR.
 2. Start the PR description with `Lane: <lane>`.

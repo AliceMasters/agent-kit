@@ -23,6 +23,18 @@ Lanes stop two failure modes:
 | `owner` | release and production switches: only with the human owner's say-so in the PR |
 | `open` | coordination docs (state, map, decisions): anyone, no note |
 
+## How work flows
+The owner gives every order to one agent (the lead, usually the Duet coordinator or Claude).
+The lead does its own lane's part. For a part in another lane it doesn't do the work or message
+the other agent: it gives the owner a **hand-off block** (`templates/HANDOFF.md`) to paste into
+that agent. A block always says what it's for (issue or PR), where to get the working files
+(start branch, paths, any upload and its format), what to do and how to tell it's done, and what
+to do after (branch, PR title, `Lane:` line, the one line to tell the owner, who's next).
+
+Plan the parts so each lane's PR can merge alone (a feature works with placeholders until the
+art lands), so merge order doesn't matter. The finishing agent's one-line "done" goes back to
+the lead through the owner, and the lead says what's next.
+
 ## Merge rules
 1. Fetch, then branch from the newest `main`. Name the branch `<lane>/<topic>`.
 2. One change per PR. Start the description with `Lane: <lane>`.
