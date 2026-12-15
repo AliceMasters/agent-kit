@@ -1,0 +1,96 @@
+name: lanes
+# Keeps parallel agents from dropping or leapfrogging each other's work (agent-kit core/LANES.md).
+# Rules: LANES.md. Lane map: .github/lanes. Checker: tools/lanes_check.py.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+
+concurrency:
+  group: lanes-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: true
+
+jobs:
+  pr:
+    name: lanes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      BASE_REF: ${{ github.event.pull_request.base.ref }}
+      PR_BODY: ${{ github.event.pull_request.body }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Up to date with main
+        shell: bash
+        run: |
+          set -euo pipefail
+          behind=$(gh api "repos/$REPO/compare/$BASE_REF...$HEAD_SHA" --jq .behind_by)
+          if [ "$behind" -gt 0 ]; then
+            gh api -X POST "repos/$REPO/statuses/$HEAD_SHA" -f state=failure -f context=lanes/fresh \
+              -f description="Behind $BASE_REF by $behind commit(s). Update from $BASE_REF before merging." >/dev/null
+            echo "::error::This branch is $behind commit(s) behind $BASE_REF. Update it from $BASE_REF (merge or rebase), re-run tests, then merge."
+            exit 1
+          fi
+          gh api -X POST "repos/$REPO/statuses/$HEAD_SHA" -f state=success -f context=lanes/fresh \
+            -f description="Up to date with $BASE_REF" >/dev/null
+          echo "Up to date with $BASE_REF."
+      - name: Lane check
+        if: success() || failure()
+        shell: bash
+        run: |
+          set -euo pipefail
+          files_of() {  # $1 = PR number; prints changed paths (GitHub lists up to 3000)
+            for page in $(seq 1 30); do
+              out=$(gh api "repos/$REPO/pulls/$1/files?per_page=100&page=$page" --jq '.[].filename')
+              [ -z "$out" ] && break
+              printf '%s\n' "$out"
+            done
+          }
+          files_of "$PR" > "$RUNNER_TEMP/files.txt"
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/body.txt"
+          echo '{}' > "$RUNNER_TEMP/others.json"
+          for n in $(gh api "repos/$REPO/pulls?state=open&per_page=100" --jq '.[].number'); do
+            [ "$n" = "$PR" ] && continue
+            files_of "$n" | python3 -I -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d[sys.argv[2]]=sys.stdin.read().split(); json.dump(d, open(p,"w"))' "$RUNNER_TEMP/others.json" "$n"
+          done
+          python3 -I tools/lanes_check.py --lanes .github/lanes --files "$RUNNER_TEMP/files.txt" \
+            --body "$RUNNER_TEMP/body.txt" --branch "$HEAD_REF" --others "$RUNNER_TEMP/others.json" \
+            --summary "$GITHUB_STEP_SUMMARY"
+
+  # When main moves, every open PR that is now behind gets a red "lanes/fresh" status,
+  # so nothing merges on top of a stale branch and quietly undoes newer work.
+  mark-stale:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Mark open PRs that are behind main
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/pulls?state=open&base=main&per_page=100" --jq '.[] | "\(.number) \(.head.sha)"' |
+          while read -r n sha; do
+            behind=$(gh api "repos/$REPO/compare/main...$sha" --jq .behind_by)
+            if [ "$behind" -gt 0 ]; then
+              gh api -X POST "repos/$REPO/statuses/$sha" -f state=failure -f context=lanes/fresh \
+                -f description="Behind main by $behind commit(s). Update from main before merging." >/dev/null
+              echo "PR #$n is $behind commit(s) behind main: marked."
+            else
+              echo "PR #$n is up to date."
+            fi
+          done

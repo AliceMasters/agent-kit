@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install pytest
+      - run: pip install pytest pyyaml
       - name: Unit tests
         run: pytest -q
       - name: Shell check
@@ -20,4 +20,6 @@ jobs:
         run: |
           mkdir /tmp/scratch && bash scripts/install.sh /tmp/scratch
           test -f /tmp/scratch/AGENTS.md && test -f /tmp/scratch/CODEMAP.md
+          test -f /tmp/scratch/.github/lanes && test -f /tmp/scratch/tools/lanes_check.py
+          python3 -c "import yaml; yaml.safe_load(open('/tmp/scratch/.github/workflows/lanes.yml'))"
           bash scripts/install.sh /tmp/scratch | grep -q "skip   AGENTS.md"
